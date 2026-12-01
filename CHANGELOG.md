@@ -1,3 +1,9 @@
+## [1.3.0](https://github.com/vps-stack/macro-monitor/compare/v1.2.0...v1.3.0) (2026-12-01)
+
+### Features
+
+* **options:** redesign daily targets with live previews and reset to defaults ([e302dcd](https://github.com/vps-stack/macro-monitor/commit/e302dcd4ac7c48591b004597c4ef620b7447b41c))
+
 ## [1.2.0](https://github.com/vps-stack/macro-monitor/compare/v1.1.0...v1.2.0) (2026-12-01)
 
 ### Features
