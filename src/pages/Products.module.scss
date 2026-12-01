@@ -210,6 +210,30 @@
             outline: 2px solid white;
          }
       }
+      .emptyList {
+         box-sizing: border-box;
+         width: min(36rem, calc(100vw - 2rem));
+         padding: 1.5rem;
+         border-radius: 10px;
+         background-color: var.$secondary-bg;
+         color: var.$font-light;
+         text-align: center;
+
+         h2 {
+            font-size: 1.25rem;
+         }
+
+         p {
+            margin: 0.5rem 0 1rem;
+            line-height: 1.55;
+         }
+
+         a {
+            color: var.$accent-color;
+            font-weight: 600;
+         }
+      }
+
       .noResults {
          text-align: center;
          button {

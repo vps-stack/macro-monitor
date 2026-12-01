@@ -5,6 +5,7 @@ import Button from "../components/Atoms/Button";
 import { useAuth } from "../hooks/useAuth";
 import {
    deleteAccount,
+   logout,
    updateEmail,
    updatePassword,
 } from "../services/api";
@@ -32,13 +33,26 @@ export default function Account() {
    const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
    const [deletePassword, setDeletePassword] = useState("");
    const [deleteFeedback, setDeleteFeedback] = useState<Feedback>(null);
-   const [pendingAction, setPendingAction] = useState<"email" | "password" | "delete" | null>(
-      null
-   );
+   const [logoutError, setLogoutError] = useState<string | null>(null);
+   const [pendingAction, setPendingAction] = useState<
+      "email" | "password" | "delete" | "logout" | null
+   >(null);
 
    useEffect(() => {
       setEmail(user?.email ?? "");
    }, [user?.email]);
+
+   const handleLogout = async () => {
+      setLogoutError(null);
+      setPendingAction("logout");
+
+      try {
+         await logout();
+      } catch (error) {
+         setLogoutError(getErrorMessage(error));
+         setPendingAction(null);
+      }
+   };
 
    const handleEmailSubmit = async (event: FormEvent) => {
       event.preventDefault();
@@ -127,6 +141,20 @@ export default function Account() {
                      <dd>{user?.email}</dd>
                   </div>
                </dl>
+               <div className={styles.logoutAction}>
+                  {logoutError && (
+                     <p className={styles.error} role="alert">
+                        {logoutError}
+                     </p>
+                  )}
+                  <Button
+                     label={pendingAction === "logout" ? "Logging out..." : "Logout"}
+                     type="button"
+                     appearance="typeB"
+                     disabled={pendingAction !== null}
+                     onClick={handleLogout}
+                  />
+               </div>
             </section>
 
             <section className={styles.card}>

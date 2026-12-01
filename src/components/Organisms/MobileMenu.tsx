@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
 import styles from "./MobileMenu.module.scss";
-import { logout } from "../../services/api";
 
 export default function MobileMenu() {
    const [isOpen, setIsOpen] = useState(false);
@@ -41,16 +40,13 @@ export default function MobileMenu() {
       }
    }, [isOpen]);
 
-   const handleLogout = () => {
-      logout();
-   };
-
    const menuItems = [
       { to: "/balance", label: "Balance" },
       { to: "/products", label: "Products" },
       { to: "/archive", label: "Archive" },
       { to: "/options", label: "Options" },
       { to: "/account", label: "Account" },
+      { to: "/guide", label: "Guide" },
    ];
 
    return (
@@ -108,16 +104,6 @@ export default function MobileMenu() {
                      </Link>
                   </li>
                ))}
-
-               <li
-                  style={{ "--item-index": menuItems.length } as React.CSSProperties}
-                  className={`${styles.menuItem} ${styles.settings}`}
-                  onClick={handleLogout}
-               >
-                  <Link to="#">
-                     <span>Logout</span>
-                  </Link>
-               </li>
             </ul>
 
             <div className={styles.menuFooter}>
