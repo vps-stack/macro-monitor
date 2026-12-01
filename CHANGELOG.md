@@ -1,3 +1,10 @@
+## [1.2.0](https://github.com/vps-stack/macro-monitor/compare/v1.1.0...v1.2.0) (2026-12-01)
+
+### Features
+
+* add small images to guide ([0597a10](https://github.com/vps-stack/macro-monitor/commit/0597a10549a98094bb71aaae280db78bd4123ef3))
+* explain the MacroMonitor workflow in the guide ([b5bc911](https://github.com/vps-stack/macro-monitor/commit/b5bc911ecb1aaadb3fc38458d8aaf9745a0e2317))
+
 ## [1.1.0](https://github.com/vps-stack/macro-monitor/compare/v1.0.3...v1.1.0) (2026-12-01)
 
 ### Features
