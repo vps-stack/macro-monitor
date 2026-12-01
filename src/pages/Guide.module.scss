@@ -11,6 +11,14 @@
    margin: 0 auto;
    padding: clamp(2.5rem, 6vw, 3.5rem) 0 3rem;
    line-height: 1.6;
+
+   h2 {
+      color: #639E61;
+   }
+
+   strong {
+      color: #FD8920;
+   }
 }
 
 .intro {
@@ -43,6 +51,10 @@
 
    p + p {
       margin-top: 0.65rem;
+   }
+
+   dt {
+      color: #639E61;
    }
 }
 
