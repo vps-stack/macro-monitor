@@ -30,6 +30,7 @@
 }
 
 .card {
+   display: flow-root;
    padding: clamp(1rem, 3vw, 1.5rem);
    background-color: var.$panel-bg-secondary-2;
    border: 1px solid rgba(255, 255, 255, 0.08);
@@ -45,10 +46,19 @@
    }
 }
 
+.illustration {
+   float: right;
+   width: clamp(3.5rem, 14vw, 5.75rem);
+   height: auto;
+   margin: 0 0 0.4rem 0.9rem;
+}
+
 .steps {
-   display: grid;
-   gap: 0.65rem;
    margin-inline-start: 1.25rem;
+
+   li + li {
+      margin-top: 0.65rem;
+   }
 }
 
 .limits {

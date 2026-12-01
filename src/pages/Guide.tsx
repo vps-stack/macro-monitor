@@ -1,4 +1,7 @@
 import Navigation from "../components/Organisms/Navigation";
+import productsIllustration from "../assets/images/guide-products.png";
+import balanceIllustration from "../assets/images/guide-balance.png";
+import archiveIllustration from "../assets/images/guide-archive.png";
 import styles from "./Guide.module.scss";
 
 export default function Guide() {
@@ -16,6 +19,13 @@ export default function Guide() {
 
             <div className={styles.sections}>
                <section className={styles.card}>
+                  <img
+                     className={styles.illustration}
+                     src={productsIllustration}
+                     alt=""
+                     width={256}
+                     height={256}
+                  />
                   <h2>Products</h2>
                   <ol className={styles.steps}>
                      <li>
@@ -39,6 +49,13 @@ export default function Guide() {
                </section>
 
                <section className={styles.card}>
+                  <img
+                     className={styles.illustration}
+                     src={balanceIllustration}
+                     alt=""
+                     width={256}
+                     height={256}
+                  />
                   <h2>Balance</h2>
                   <p>
                      <strong>Daily intake</strong> shows your total calories and nutrients.{" "}
@@ -55,6 +72,13 @@ export default function Guide() {
                </section>
 
                <section className={styles.card}>
+                  <img
+                     className={styles.illustration}
+                     src={archiveIllustration}
+                     alt=""
+                     width={256}
+                     height={256}
+                  />
                   <h2>Archive</h2>
                   <p>
                      Browse saved totals by date, including total weight, calories and nutrients.
