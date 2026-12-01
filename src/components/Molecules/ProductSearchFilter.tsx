@@ -3,6 +3,8 @@ import { Search, X, SlidersHorizontal } from "lucide-react";
 import styles from "./ProductSearchFilter.module.scss";
 
 interface ProductSearchFilterProps {
+   searchQuery: string;
+   filters: FilterOptions;
    onSearch: (query: string) => void;
    onFilter: (filters: FilterOptions) => void;
    onSort: (sortBy: SortOption) => void;
@@ -31,41 +33,27 @@ export type SortOption =
    | "name-desc";
 
 export default function ProductSearchFilter({
+   searchQuery,
+   filters,
    onSearch,
    onFilter,
    onSort,
    totalProducts,
    filteredCount,
 }: ProductSearchFilterProps) {
-   const [searchQuery, setSearchQuery] = useState("");
    const [showFilters, setShowFilters] = useState(false);
-   const [filters, setFilters] = useState<FilterOptions>({});
-
-   const handleSearchChange = (value: string) => {
-      setSearchQuery(value);
-      onSearch(value);
-   };
-
-   const handleClearSearch = () => {
-      setSearchQuery("");
-      onSearch("");
-   };
 
    const handleFilterChange = (key: keyof FilterOptions, value: string) => {
       const numValue = value === "" ? undefined : Number(value);
-      const newFilters = { ...filters, [key]: numValue };
-      setFilters(newFilters);
-      onFilter(newFilters);
+      onFilter({ ...filters, [key]: numValue });
    };
 
    const handleClearFilters = () => {
-      setFilters({});
       onFilter({});
       onSort("none");
    };
 
    const handleQuickFilter = (preset: FilterOptions, sortBy: SortOption) => {
-      setFilters(preset);
       onFilter(preset);
       onSort(sortBy);
    };
@@ -81,12 +69,12 @@ export default function ProductSearchFilter({
                type="text"
                placeholder="Search products..."
                value={searchQuery}
-               onChange={(e) => handleSearchChange(e.target.value)}
+               onChange={(e) => onSearch(e.target.value)}
                className={styles.searchInput}
             />
             {searchQuery && (
                <button
-                  onClick={handleClearSearch}
+                  onClick={() => onSearch("")}
                   className={styles.clearButton}
                   aria-label="Clear search"
                >

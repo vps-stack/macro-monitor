@@ -1,13 +1,8 @@
 import { Link } from "react-router-dom";
 import cog from "../../assets/images/cogwheel.png";
 import styles from "./Navigation.module.scss";
-import { logout } from "../../services/api";
 
 export default function Navigation() {
-   const handleLogout = () => {
-      logout();
-   };
-
    return (
       <nav>
          <ul className={styles.desktopMenu}>
@@ -28,8 +23,8 @@ export default function Navigation() {
             <li>
                <Link to="/account">Account</Link>
             </li>
-            <li onClick={handleLogout}>
-               <Link to="#">Logout</Link>
+            <li>
+               <Link to="/guide">Guide</Link>
             </li>
          </ul>
       </nav>

@@ -1,4 +1,5 @@
 import { useEffect, useState, useContext, useMemo } from "react";
+import { Link } from "react-router-dom";
 import styles from "./Products.module.scss";
 import Navigation from "../components/Organisms/Navigation";
 import NewFoodPanel from "../components/Organisms/NewFoodPanel";
@@ -29,6 +30,7 @@ export default function Products() {
       useContext(OptionContext) || {};
    const [selectedFood, setSelectedFood] = useState<SelectedFood>({});
    const [loading, setLoading] = useState<string | false>(false);
+   const [foodLoadStatus, setFoodLoadStatus] = useState<"loading" | "ready" | "error">("loading");
    const [searchQuery, setSearchQuery] = useState("");
    const [filters, setFilters] = useState<FilterOptions>({});
    const [sortBy, setSortBy] = useState<SortOption>("none");
@@ -38,6 +40,8 @@ export default function Products() {
    const [itemsPerPage, setItemsPerPage] = useState(20);
 
    useEffect(() => {
+      let active = true;
+
       const fetchOptions = async () => {
          const initialFetch = await getAllOptions();
          if (setOptionsData) {
@@ -51,13 +55,15 @@ export default function Products() {
       };
 
       const getFood = async () => {
-         const data = await getAllFood();
-         console.log({ data });
-
-         if (data) {
-            setFoodData?.(data);
-         } else {
-            console.warn("Failed to fetch food data");
+         try {
+            const data = await getAllFood();
+            if (!Array.isArray(data)) throw new Error("Invalid product list");
+            if (active) {
+               setFoodData?.(data);
+               setFoodLoadStatus("ready");
+            }
+         } catch {
+            if (active) setFoodLoadStatus("error");
          }
       };
 
@@ -76,6 +82,7 @@ export default function Products() {
       getFood();
 
       return () => {
+         active = false;
          window.removeEventListener("scroll", handleScroll);
       };
    }, [setFoodData, setOptionsData]);
@@ -142,15 +149,12 @@ export default function Products() {
       setCurrentPage(1);
    }, [searchQuery, filters]);
 
-   // Paginated food
-   const paginatedFood = useMemo(() => {
-      const startIndex = (currentPage - 1) * itemsPerPage;
-      const endIndex = startIndex + itemsPerPage;
-      return filteredFood.slice(startIndex, endIndex);
-   }, [filteredFood, currentPage, itemsPerPage]);
-
-   // Total pages
    const totalPages = Math.ceil(filteredFood.length / itemsPerPage);
+   const visiblePage = Math.min(currentPage, totalPages || 1);
+   const startIndex = (visiblePage - 1) * itemsPerPage;
+   const paginatedFood = filteredFood.slice(startIndex, startIndex + itemsPerPage);
+   const totalProducts = food?.length ?? 0;
+   const showProducts = foodLoadStatus === "ready" && totalProducts > 0;
 
    // Handle items per page change
    const handleItemsPerPageChange = (newItemsPerPage: number) => {
@@ -305,21 +309,43 @@ export default function Products() {
                title="Save products with gram values into balance"
                className={styles.addButtonWrapper}
             >
-               {food && food?.length > 0 && <button onClick={handleSaveSelection}>+</button>}
+               {showProducts && <button onClick={handleSaveSelection}>+</button>}
             </div>
          </div>
          <div className={`${styles.outerPanelWrapper} ${isScrolled || isModalOpen ? styles.scrolled : ""}`}>
-            {food && food.length > 0 && (
+            {foodLoadStatus === "loading" && (
+               <p className={styles.noResults} role="status">
+                  Loading products...
+               </p>
+            )}
+            {foodLoadStatus === "error" && (
+               <p className={styles.noResults} role="alert">
+                  Could not load products. Refresh the page to try again.
+               </p>
+            )}
+            {foodLoadStatus === "ready" && totalProducts === 0 && (
+               <section className={styles.emptyList}>
+                  <h2>Your product list is empty</h2>
+                  <p>
+                     Add your first product above. Search by name, scan a barcode, or enter the
+                     nutrition values manually.
+                  </p>
+                  <Link to="/guide">Open the guide</Link>
+               </section>
+            )}
+            {showProducts && (
                <ProductSearchFilter
+                  searchQuery={searchQuery}
+                  filters={filters}
                   onSearch={setSearchQuery}
                   onFilter={setFilters}
                   onSort={setSortBy}
-                  totalProducts={food.length}
+                  totalProducts={totalProducts}
                   filteredCount={filteredFood.length}
                />
             )}
 
-            {paginatedFood.length > 0 ? (
+            {showProducts &&
                paginatedFood.map((foodItem, index) => (
                   <div key={index} className={styles.productPanelWrapper}>
                      <div className={styles.titleWrapper}>
@@ -385,14 +411,16 @@ export default function Products() {
                         x
                      </span>
                   </div>
-               ))
-            ) : (
+               ))}
+            {showProducts && filteredFood.length === 0 && (
                <div className={styles.noResults}>
                   <p>No products found matching your criteria</p>
                   <button
+                     type="button"
                      onClick={() => {
                         setSearchQuery("");
                         setFilters({});
+                        setSortBy("none");
                      }}
                   >
                      Clear filters
@@ -400,9 +428,9 @@ export default function Products() {
                </div>
             )}
 
-            {filteredFood.length > 0 && (
+            {showProducts && totalPages > 1 && (
                <Pagination
-                  currentPage={currentPage}
+                  currentPage={visiblePage}
                   totalPages={totalPages}
                   onPageChange={handlePageChange}
                   itemsPerPage={itemsPerPage}

@@ -1,0 +1,21 @@
+@use "../assets/variables" as var;
+
+.guide {
+   min-height: 100vh;
+   background-color: var.$secondary-bg;
+   color: var.$font-light;
+}
+
+.content {
+   padding: 3.5rem 1rem 2rem;
+   text-align: center;
+
+   h1 {
+      margin-bottom: 0.5em;
+      font: 400 clamp(3.5rem, 4vw, 5.5rem) "Medula One", cursive;
+   }
+
+   a {
+      color: var.$accent-color;
+   }
+}
