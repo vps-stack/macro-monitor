@@ -1,3 +1,9 @@
+## [1.1.0](https://github.com/vps-stack/macro-monitor/compare/v1.0.3...v1.1.0) (2026-12-01)
+
+### Features
+
+* add Guide entry points and improve the Products empty state ([a6d5eda](https://github.com/vps-stack/macro-monitor/commit/a6d5eda8e742c7a5797882195665d3a5cf3d1d50))
+
 ## [1.0.3](https://github.com/vps-stack/macro-monitor/compare/v1.0.2...v1.0.3) (2026-11-19)
 
 ### Bug Fixes
