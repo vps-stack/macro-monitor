@@ -67,7 +67,7 @@ export default function Balance() {
             if (initialFetch.length > 0) {
                setOptionsData(() => initialFetch[0]);
             } else {
-               const optionsData = await createOptions({ calories: 2000 });
+               const optionsData = await createOptions({});
                setOptionsData(() => optionsData.data);
             }
          }

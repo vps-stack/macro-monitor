@@ -1,36 +1,46 @@
+import type { LimitValues } from "../../../backend/src/models/limitValues";
 import styles from "./OptionItem.module.scss";
-import { Nutrient } from "../../types/Nutrient";
-
-// export type InputOptionTypes = {
-//   calories:number 
-//   carbohydrates:number
-//   fat:number
-//   protein:number
-//   saturatedFat:number
-//   sugar:number
-//   salt:number
-// }
 
 type OptionProps = {
-  label:string
-  placeholder:string
-  gramValue:number | undefined
-  value:string
-  calculated?:number | string | undefined
-  name:Nutrient
-  onChangeHandler:(event: React.ChangeEvent<HTMLInputElement>) => void;
-}
+   name: keyof LimitValues;
+   label: string;
+   unit: "kcal/day" | "g/day" | "%";
+   value: string;
+   onChange: (name: keyof LimitValues, value: string) => void;
+   dailyGrams?: number | null;
+   note?: string;
+   disabled: boolean;
+};
 
+export default function OptionItem({ name, label, unit, value, onChange, dailyGrams, note, disabled }: OptionProps) {
+   const id = `limit-${name}`;
 
-export default function OptionItem({label, placeholder, gramValue, value, calculated, name, onChangeHandler}: OptionProps) {
-  return (
-    <div className={styles.valueWrapper}>
-        <p>{label}</p>
-        <div className={styles.inputWrapper}>
-          <input type="text" placeholder={placeholder} name={name} value={value} onChange={onChangeHandler} />
-          <p>{gramValue}</p>
-          <p>{calculated}</p>
-        </div>
-    </div>
-  )
+   return (
+      <div className={styles.row}>
+         <div>
+            <label htmlFor={id}>{label}</label>
+            {note && <p className={styles.note} id={`${id}-note`}>{note}</p>}
+         </div>
+         <div className={styles.field}>
+            <input
+               id={id}
+               name={name}
+               type="number"
+               inputMode="decimal"
+               min="0"
+               step="any"
+               value={value}
+               onChange={(event) => onChange(name, event.target.value)}
+               aria-describedby={`${id}-unit${note ? ` ${id}-note` : ""}`}
+               disabled={disabled}
+            />
+            <span className={styles.unit} id={`${id}-unit`}>{unit}</span>
+         </div>
+         {dailyGrams !== undefined && (
+            <span className={styles.amount}>
+               {dailyGrams === null ? "—" : `${dailyGrams.toLocaleString("en-US")} g/day`}
+            </span>
+         )}
+      </div>
+   );
 }

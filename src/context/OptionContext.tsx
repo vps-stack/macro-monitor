@@ -1,4 +1,5 @@
 import {ReactNode, SetStateAction, Dispatch, createContext, useState} from "react";
+import type { NutrientValues } from "../../backend/src/models/limitValues";
 
 export type Options = {
     _id?:string
@@ -11,6 +12,7 @@ export type Options = {
     saturatedFat:number
     sugar:number
     salt:number
+    energyShares?: NutrientValues
     grams?:number
     image?:string
 };

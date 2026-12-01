@@ -1,46 +1,80 @@
 @use "../../assets/variables" as var;
 
-.valueWrapper {
-    display: flex;
-    justify-content: center;
-    width: 75%;
-    padding: 0.3em 0;
-    font-size: clamp(0.8rem, 1.8vw, 1.5rem);
-    p {
-      width: 250px;
-       @media screen and (max-width: 1000px) {
-         width: 150px;
+.row {
+   display: grid;
+   grid-template-columns: minmax(0, 1fr) minmax(8rem, 11rem) 6.25rem;
+   align-items: center;
+   gap: 0.8rem;
+   min-width: 0;
+   padding: 0.7rem 0;
+
+   & + & {
+      border-top: 1px solid rgba(255, 255, 255, 0.09);
+   }
+
+   label {
+      font-weight: 600;
+   }
+}
+
+.note {
+   margin-top: 0.25rem;
+   color: rgba(255, 255, 255, 0.72);
+   font-size: 0.875rem;
+   line-height: 1.4;
+}
+
+.field {
+   display: flex;
+   align-items: center;
+   gap: 0.5rem;
+   min-width: 0;
+   padding: 0.65rem 0.85rem;
+   border: 1px solid rgba(255, 255, 255, 0.12);
+   border-radius: 8px;
+   background-color: var.$panel-bg-secondary-1;
+
+   &:focus-within {
+      border-color: var(--target-green);
+   }
+
+   input {
+      width: 100%;
+      min-width: 0;
+      color: var.$font-light;
+      background: transparent;
+      border: 0;
+      outline: none;
+      font: inherit;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+      appearance: textfield;
+
+      &::-webkit-inner-spin-button,
+      &::-webkit-outer-spin-button {
+         appearance: none;
+         margin: 0;
       }
-    }
-    .inputWrapper {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 0.5em;
-      p {
-         width: 4em;
-         font-size: 0.8rem;
-         color: var.$primary-bg;
-         text-align: right;
-         @media screen and (max-width: 1000px) {
-            width: 2em;
-         }
-      }
-      input {
-          width: 20%;
-          padding: 0.5em 1em;
-          background-color: #474654;
-          color: white;
-          text-align: center;
-          border: none;
-          border-radius: 99vh;
-          outline: none;
-          @media screen and (max-width: 700px) {
-            width: 10%;
-          }
-       }
-       input:focus {
-          background-color: var.$primary-bg;
-       }
-    }
+   }
+}
+
+.unit {
+   color: rgba(255, 255, 255, 0.72);
+   font-size: 0.8rem;
+   white-space: nowrap;
+}
+
+.amount {
+   color: var(--target-green);
+   font-size: 0.875rem;
+   font-weight: 600;
+   font-variant-numeric: tabular-nums;
+   text-align: right;
+}
+
+@media (max-width: 520px) {
+   .row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.45rem;
+   }
 }

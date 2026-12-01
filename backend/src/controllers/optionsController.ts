@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import { Options } from "../models/options";
 import { AuthRequest } from "../middleware/auth"; // Reuse shared interface
+import { gramsFromEnergyShare, mapEnergyNutrients } from "../models/limitValues";
 
 export const createOptions = async (req: Request, res: Response): Promise<void> => {
     const authReq = req as AuthRequest;
@@ -30,15 +31,14 @@ export const updateOptions = async (req: Request, res: Response): Promise<void> 
     try {
         const { id, calories, salt } = authReq.body;
 
-        const carbohydrates = Math.round((+calories * +authReq.body.carbohydrates) / 4);
-        const fat = Math.round((+calories * +authReq.body.fat) / 9);
-        const protein = Math.round((+calories * +authReq.body.protein) / 4);
-        const saturatedFat = Math.round((+calories * +authReq.body.saturatedFat) / 9);
-        const sugar = Math.round((+calories * +authReq.body.sugar) / 4);
+        const energyShares = mapEnergyNutrients((nutrient) => Number(authReq.body[nutrient]));
+        const grams = mapEnergyNutrients((nutrient) =>
+            gramsFromEnergyShare(Number(calories), energyShares[nutrient], nutrient)
+        );
 
         const response = await Options.findOneAndUpdate(
             { _id: id, userId: authReq.userId },
-            { calories: +calories, carbohydrates, fat, protein, saturatedFat, sugar, salt: +salt },
+            { calories: Number(calories), ...grams, salt: Number(salt), energyShares },
             { new: true }
         );
 

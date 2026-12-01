@@ -1,34 +1,36 @@
 import {Schema, model} from "mongoose";
+import {
+    DEFAULT_LIMIT_VALUES,
+    gramsFromEnergyShare,
+    mapEnergyNutrients,
+    type LimitValues,
+    type NutrientValues,
+} from "./limitValues";
 
-type Options = {
-    userId:string
-    calories:number
-    carbohydrates:number
-    fat:number
-    protein:number
-    saturatedFat:number
-    sugar:number
-    salt:number
+type Options = LimitValues & {
+    userId: string;
+    energyShares?: NutrientValues;
 };
 
 const optionsSchema = new Schema({
     userId: {type: Schema.Types.ObjectId, ref: 'User', required: true, unique: true},
-    calories:{type:Number, default:2000},
-    carbohydrates:{type:Number, default:0.55},
-    fat:{type:Number, default:0.3},
-    protein:{type:Number, default:0.15},
-    saturatedFat:{type:Number, default:0.1},
-    sugar:{type:Number, default:0.1},
-    salt:{type:Number, default: 6}
+    calories:{type:Number, default: DEFAULT_LIMIT_VALUES.calories},
+    carbohydrates:{type:Number, default: DEFAULT_LIMIT_VALUES.carbohydrates},
+    fat:{type:Number, default: DEFAULT_LIMIT_VALUES.fat},
+    protein:{type:Number, default: DEFAULT_LIMIT_VALUES.protein},
+    saturatedFat:{type:Number, default: DEFAULT_LIMIT_VALUES.saturatedFat},
+    sugar:{type:Number, default: DEFAULT_LIMIT_VALUES.sugar},
+    salt:{type:Number, default: DEFAULT_LIMIT_VALUES.salt},
+    energyShares: mapEnergyNutrients(() => Number),
 });
 
 optionsSchema.pre('save', function(next) {
     if (this.calories) {
-        this.carbohydrates = Math.round((+this.calories * +this.carbohydrates) / 4); // 1 gram of carbs = 4 calories
-        this.fat = Math.round((+this.calories * +this.fat) / 9); // 1 gram of fat = 9 calories
-        this.protein = Math.round((+this.calories * +this.protein) / 4); // 1 gram of protein = 4 calories
-        this.saturatedFat = Math.round((+this.calories * +this.saturatedFat) / 9); // belongs to fat
-        this.sugar = Math.round((+this.calories * +this.sugar) / 4); // belongs to carbs
+        const energyShares = mapEnergyNutrients((nutrient) => this[nutrient]);
+        const grams = mapEnergyNutrients((nutrient) =>
+            gramsFromEnergyShare(this.calories, energyShares[nutrient], nutrient)
+        );
+        this.set({ ...grams, energyShares });
     }
     next();
 });

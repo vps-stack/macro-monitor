@@ -1,32 +1,92 @@
 @use "../assets/variables" as var;
 
 .options {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    min-height: 100vh;
-    background-color: var.$secondary-bg;
-    color: var.$font-light;
-    .navWrapper {
-        display: flex;
-        justify-content: flex-start;
-        width: 100%;
-    }
-    h1 {
-        text-align: center;
-        font-family: 'Medula One', cursive;
-        font-size: clamp(3.5rem, 4vw, 5.5rem);
-        font-weight: 400;
-    }
-    h2 {
-        margin: 2em;
-    }
-    .buttonWrapper {
-        margin-top: 2em;
-        text-align: center;
-    }
-    .errorMessage {
-        margin-bottom: 2em;
-        color: rgb(238, 23, 23);
-    }
+   --target-green: #a4d6a2;
+
+   min-height: 100vh;
+   padding-bottom: 3rem;
+   background-color: var.$secondary-bg;
+   color: var.$font-light;
+
+   > h1 {
+      margin: 0.35em 0 0.55em;
+      text-align: center;
+      font: 400 clamp(3.5rem, 4vw, 5.5rem) / 1 "Medula One", cursive;
+   }
+}
+
+.content {
+   width: min(calc(100% - 2rem), 44rem);
+   margin: 0 auto;
+}
+
+.form {
+   display: grid;
+   gap: 1rem;
+}
+
+.card {
+   padding: clamp(1rem, 3vw, 1.5rem);
+   border: 1px solid rgba(255, 255, 255, 0.08);
+   border-radius: 12px;
+   background-color: var.$panel-bg-secondary-2;
+
+   h2 {
+      margin-bottom: 0.4rem;
+      font-size: clamp(1.15rem, 2.5vw, 1.4rem);
+   }
+}
+
+.total {
+   display: flex;
+   justify-content: space-between;
+   gap: 0.75rem;
+   margin-top: 0.3rem;
+   padding-top: 0.75rem;
+   border-top: 1px solid rgba(255, 255, 255, 0.16);
+   font-weight: 600;
+   font-variant-numeric: tabular-nums;
+}
+
+.complete,
+.success {
+   color: var(--target-green);
+}
+
+.incomplete,
+.error {
+   color: #ffbba8;
+}
+
+.actions,
+.loading {
+   display: flex;
+   flex-direction: column;
+   align-items: center;
+   gap: 0.75rem;
+   text-align: center;
+}
+
+.actions {
+   padding-top: 0.5rem;
+}
+
+.resetButton {
+   padding: 0.65rem 1rem;
+   border: 1px solid var.$font-light;
+   background-color: transparent;
+   color: var.$font-light;
+   font-size: 0.875rem;
+   transition: background-color 0.3s ease, color 0.3s ease;
+
+   &:hover:enabled {
+      background-color: var.$font-light;
+      color: var.$secondary-bg;
+   }
+}
+
+@media (max-width: 1049px) {
+   .options {
+      padding-top: 1.25rem;
+   }
 }

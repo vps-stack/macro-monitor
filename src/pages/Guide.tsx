@@ -96,31 +96,33 @@ export default function Guide() {
                   <dl className={styles.limits}>
                      <div>
                         <dt>Calories</dt>
-                        <dd>Enter your daily energy limit in kcal. The value must be above 100.</dd>
+                        <dd>Enter your energy limit in kcal/day. The value must be above 100.</dd>
                      </div>
                      <div>
                         <dt>Carbohydrates, Fat and Protein</dt>
                         <dd>
-                           Enter each share of your daily calories as a decimal. For example,
-                           0.50 means 50%. The three shares must add up to 1.00.
+                           Enter each share of your daily calories as a percentage. The three
+                           shares must add up to 100%. The daily amounts update as you edit.
                         </dd>
                      </div>
                      <div>
                         <dt>Saturated fat and Sugar</dt>
                         <dd>
-                           Use the same decimal scale. Saturated fat counts within the fat share,
-                           and sugar counts within the carbohydrate share. Each can be at most
-                           equal to its respective share.
+                           Enter percentages here as well. Saturated fat counts toward your fat
+                           target, and sugar counts toward your carbohydrate target.
                         </dd>
                      </div>
                      <div>
                         <dt>Salt</dt>
-                        <dd>Enter your daily salt limit in grams.</dd>
+                        <dd>Enter your salt limit in g/day.</dd>
                      </div>
                   </dl>
                   <p>
-                     Fill in all seven fields with positive values and select <strong>Save</strong>.
-                     MacroMonitor converts the energy shares to daily amounts in grams.
+                     Adjust your limit values and select <strong>Save</strong>.
+                  </p>
+                  <p>
+                     To restore the standard values, select <strong>Reset to defaults</strong> and
+                     then <strong>Save</strong>.
                   </p>
                </section>
             </div>
