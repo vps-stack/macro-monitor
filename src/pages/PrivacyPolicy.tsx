@@ -1,4 +1,6 @@
 import { Link } from "react-router-dom";
+import Button from "../components/Atoms/Button";
+import { openPrivacySettings } from "../consent/cookieConsent";
 import styles from "./LegalPage.module.scss";
 
 export default function PrivacyPolicy() {
@@ -10,123 +12,102 @@ export default function PrivacyPolicy() {
         </Link>
       </div>
 
-      <div className={styles.container}>
+      <main className={styles.container}>
         <h1>Privacy Policy</h1>
-        <p className={styles.lastUpdated}>Last updated: January 2024</p>
+        <p className={styles.lastUpdated}>Last updated 18 December 2026</p>
 
         <section>
-          <h2>1. Introduction</h2>
+          <h2>Who is responsible for your data</h2>
           <p>
-            Welcome to MacroMonitor. We respect your privacy and are committed to protecting
-            your personal data. This privacy policy will inform you about how we look after
-            your personal data and tell you about your privacy rights.
+            See the <Link to="/imprint">Imprint</Link> for the MacroMonitor operator. For privacy
+            requests, write to [privacy contact email].
           </p>
         </section>
 
         <section>
-          <h2>2. Data We Collect</h2>
-          <p>We may collect, use, store and transfer different kinds of personal data about you:</p>
+          <h2>Your account and nutrition data</h2>
+          <p>
+            MacroMonitor uses your email address, optional name and password hash to manage your
+            account. Your products and images, logged amounts in grams, nutrient totals, daily
+            targets and history are associated with your account in MongoDB. Nutrition entries
+            and images can reveal information about your health. The grams you log represent
+            the amount of food consumed.
+          </p>
+          <p>
+            We use account and nutrition data to provide the features you request. The hosting
+            and API services process connection data such as IP addresses to respond to requests
+            and protect the service. Account and nutrition features rely on Article 6(1)(b) GDPR
+            for processing necessary to provide the service. Service security relies on our
+            legitimate interest under Article 6(1)(f) GDPR. In Account, you can delete your
+            account and its stored nutrition records. MacroMonitor also requests deletion of
+            your uploaded images.
+          </p>
+        </section>
+
+        <section>
+          <h2>Services used to operate MacroMonitor</h2>
           <ul>
-            <li><strong>Identity Data:</strong> first name, last name, username</li>
-            <li><strong>Contact Data:</strong> email address</li>
-            <li><strong>Technical Data:</strong> IP address, browser type, device information</li>
-            <li><strong>Usage Data:</strong> information about how you use our app and services</li>
-            <li><strong>Nutrition Data:</strong> food images, macro tracking data, nutrition goals</li>
+            <li>Hetzner hosts the website and its API.</li>
+            <li>Cloudinary stores product images you add and delivers them through public image URLs. Avoid uploading images that contain personal or health information.</li>
+            <li>Open Food Facts receives the barcode you look up. The browser may also download the public product image.</li>
+            <li>USDA FoodData Central receives the terms entered for a food search. Use food names for these searches.</li>
+            <li>Google Fonts receives connection information when the browser loads the site's fonts.</li>
           </ul>
+          <p>These providers receive technical connection data when the browser or server contacts them.</p>
         </section>
 
         <section>
-          <h2>3. How We Use Your Data</h2>
-          <p>We use your personal data for the following purposes:</p>
+          <h2>Cookies and browser storage</h2>
           <ul>
-            <li>To provide and maintain our nutrition tracking service</li>
-            <li>To manage your account and provide customer support</li>
-            <li>To analyze and improve our app's functionality</li>
-            <li>To send you updates and marketing communications (with your consent)</li>
-            <li>To ensure the security and integrity of our services</li>
+            <li><code>jwt</code> keeps you signed in for up to seven days. Signing out clears it.</li>
+            <li><code>macromonitor_consent</code> remembers your privacy choice for up to 182 days and uses the same fixed marker for everyone.</li>
           </ul>
-        </section>
-
-        <section>
-          <h2>4. Data Storage and Security</h2>
+          <p>These cookies support sign-in and preserve the choice you make in Privacy settings.</p>
           <p>
-            We implement appropriate technical and organizational measures to protect your
-            personal data against unauthorized access, alteration, disclosure, or destruction.
-            Your data is stored on secure servers and encrypted during transmission.
+            When you open the barcode scanner, it uses <code>HTML5_QRCODE_DATA</code> in browser
+            storage to remember the camera you used and its permission state. Your browser manages
+            camera access and lets you clear the saved setting with its site data controls.
           </p>
         </section>
 
         <section>
-          <h2>5. Data Sharing</h2>
+          <h2>Optional website analytics</h2>
           <p>
-            We do not sell your personal data. We may share your information with:
+            When analytics is available and you opt in, MacroMonitor sends pageviews to Umami at
+            umami.ewg-online.de so we can understand how often visitors use the public pages.
+            Your consent is the legal basis under Article 6(1)(a) GDPR. Each pageview contains only
+            the MacroMonitor website ID, hostname and one of three paths (<code>/</code>,{" "}
+            <code>/privacy</code> or <code>/imprint</code>). The collector receives your IP address
+            and browser information with the connection and uses them to derive visit and device statistics.
           </p>
-          <ul>
-            <li>Service providers who help us operate our platform</li>
-            <li>Legal authorities when required by law</li>
-            <li>Third parties with your explicit consent</li>
-          </ul>
+          <p>
+            Analytics excludes account and nutrition data, private pages, URL queries and fragments,
+            referrers and custom events. Umami sets no analytics cookies for MacroMonitor.
+          </p>
+          <p>
+            Netlify processes the requests in the United States. The analytics database runs on
+            Neon (Databricks) in Frankfurt am Main, Germany. Transfers to certified US providers
+            are covered by the EU–US Data Privacy Framework where it applies. Stored analytics
+            data is reset every 23 calendar months and retained for at most 24 months, including
+            the database recovery window.
+          </p>
+          <p>
+            You can withdraw consent at any time using Privacy settings here, in the home-page
+            footer or in Account. Withdrawal stops future pageviews across open tabs and does not
+            affect processing before withdrawal.
+          </p>
+          <Button type="button" appearance="typeB" label="Privacy settings" onClick={openPrivacySettings} />
         </section>
 
         <section>
-          <h2>6. Your Rights</h2>
-          <p>Under data protection laws, you have rights including:</p>
-          <ul>
-            <li><strong>Right to Access:</strong> Request copies of your personal data</li>
-            <li><strong>Right to Rectification:</strong> Request correction of inaccurate data</li>
-            <li><strong>Right to Erasure:</strong> Request deletion of your personal data</li>
-            <li><strong>Right to Restrict Processing:</strong> Request limitation of data processing</li>
-            <li><strong>Right to Data Portability:</strong> Request transfer of your data</li>
-            <li><strong>Right to Object:</strong> Object to processing of your personal data</li>
-          </ul>
-        </section>
-
-        <section>
-          <h2>7. Cookies</h2>
+          <h2>Your privacy rights</h2>
           <p>
-            We use cookies and similar tracking technologies to track activity on our service
-            and store certain information. You can instruct your browser to refuse all cookies
-            or to indicate when a cookie is being sent.
+            You can request access, correction, erasure, restriction or portability of your data
+            where applicable. You may object to processing based on legitimate interests and
+            lodge a complaint with a data protection supervisory authority.
           </p>
         </section>
-
-        <section>
-          <h2>8. Third-Party Services</h2>
-          <p>
-            Our app may contain links to third-party websites or services. We are not responsible
-            for the privacy practices of these third parties. We encourage you to read their
-            privacy policies.
-          </p>
-        </section>
-
-        <section>
-          <h2>9. Children's Privacy</h2>
-          <p>
-            Our service is not intended for children under 13 years of age. We do not knowingly
-            collect personal information from children under 13.
-          </p>
-        </section>
-
-        <section>
-          <h2>10. Changes to This Policy</h2>
-          <p>
-            We may update our Privacy Policy from time to time. We will notify you of any
-            changes by posting the new Privacy Policy on this page and updating the "Last updated"
-            date.
-          </p>
-        </section>
-
-        <section>
-          <h2>11. Contact Us</h2>
-          <p>
-            If you have any questions about this Privacy Policy, please contact us:
-          </p>
-          <p>
-            Email: privacy@macromonitor.com<br />
-            Address: [Your Company Address]
-          </p>
-        </section>
-      </div>
+      </main>
     </div>
   );
 }

@@ -2,6 +2,7 @@ import { FormEvent, useEffect, useState } from "react";
 import Navigation from "../components/Organisms/Navigation";
 import FormField from "../components/Molecules/FormField";
 import Button from "../components/Atoms/Button";
+import { openPrivacySettings } from "../consent/cookieConsent";
 import { useAuth } from "../hooks/useAuth";
 import {
    deleteAccount,
@@ -262,6 +263,15 @@ export default function Account() {
                      />
                   </div>
                </form>
+            </section>
+
+            <section className={styles.card}>
+               <div className={styles.sectionHeader}>
+                  <h2>Privacy</h2>
+               </div>
+               <div className={styles.action}>
+                  <Button label="Privacy settings" type="button" appearance="typeB" onClick={openPrivacySettings} />
+               </div>
             </section>
 
             <section className={`${styles.card} ${styles.dangerZone}`}>

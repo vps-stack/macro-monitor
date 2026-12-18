@@ -9,55 +9,7 @@ interface BarcodeScannerProps {
    setIsScanning: (value: boolean) => void;
 }
 
-const scannerStyles = `
-  #barcode-reader__dashboard {
-    background-color: #2d3748 !important;
-    border-radius: 12px !important;
-  }
-  
-  #barcode-reader__dashboard_section {
-    color: #ffffff !important;
-    font-size: 1rem !important;
-  }
-  
-  #barcode-reader__dashboard_section_csr button {
-    background: #639E61 !important;
-    color: white !important;
-    border: none !important;
-    padding: 0.875rem 1rem !important;
-    border-radius: 8px !important;
-    font-size: 0.9rem !important;
-    font-weight: 600 !important;
-    cursor: pointer !important;
-    margin-top: 0.75rem !important;
-    margin-bottom: 1rem !important;
-  }
-  
-  #barcode-reader__dashboard_section_csr span {
-    color: #ffffff !important;
-    font-size: 1rem !important;
-  }
-  
-  #barcode-reader__camera_selection {
-    background-color: #374151 !important;
-    color: white !important;
-    border: 1px solid #4b5563 !important;
-    padding: 0.625rem !important;
-    border-radius: 6px !important;
-  }
-`;
-
 export default function BarcodeScanner({ onScan, isScanning, setIsScanning }: BarcodeScannerProps) {
-   useEffect(() => {
-      const styleEl = document.createElement("style");
-      styleEl.innerHTML = scannerStyles;
-      document.head.appendChild(styleEl);
-
-      return () => {
-         document.head.removeChild(styleEl);
-      };
-   }, []);
-
    useEffect(() => {
       if (isScanning) {
          const scanner = new Html5QrcodeScanner(

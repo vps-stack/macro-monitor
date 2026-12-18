@@ -67,6 +67,9 @@ jobs:
           EOF
 
       - name: Install & build frontend
+        env:
+          VITE_UMAMI_ENABLED: ${{ vars.VITE_UMAMI_ENABLED || 'false' }}
+          VITE_UMAMI_WEBSITE_ID: ${{ vars.VITE_UMAMI_WEBSITE_ID }}
         run: |
           npm ci
           npm run build
