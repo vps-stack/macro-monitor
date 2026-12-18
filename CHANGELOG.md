@@ -1,3 +1,9 @@
+## [1.4.1](https://github.com/vps-stack/macro-monitor/compare/v1.4.0...v1.4.1) (2026-12-18)
+
+### Bug Fixes
+
+* harden product image deletion and privacy ([b7d951c](https://github.com/vps-stack/macro-monitor/commit/b7d951c4551311d6b0b4b8a012358619cce7b763))
+
 ## [1.4.0](https://github.com/vps-stack/macro-monitor/compare/v1.3.0...v1.4.0) (2026-12-18)
 
 ### Features
