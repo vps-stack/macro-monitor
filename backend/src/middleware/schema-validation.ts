@@ -6,6 +6,6 @@ export const validateSchema = (req:Request, res:Response, next:NextFunction) => 
     if (errors.isEmpty()){
         next();
     } else {
-        res.status(400).json({errors:errors.array()});
+        res.status(400).json({ msg: "Check the submitted product fields." });
     }
 };

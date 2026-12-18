@@ -156,7 +156,7 @@ export default function NewFoodPanel({ handleCreateMenu, onModalStateChange  }: 
                   const base64Image = await downloadImageAsBase64(inputValue.imageUrl);
 
                   if (base64Image) {
-                     await uploadImage(foodId, "", base64Image);
+                     await uploadImage(foodId, base64Image);
 
                      showToast.success("Image uploaded!");
                   } else {

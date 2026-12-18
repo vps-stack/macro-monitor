@@ -16,6 +16,7 @@ import {
 } from "../services/api";
 import { OptionContext, Options, InputValues } from "../context/OptionContext";
 import { toast } from "react-toastify";
+import { getProductImageUrl } from "../services/imageHelper";
 import ProductSearchFilter from "../components/Molecules/ProductSearchFilter";
 import { FilterOptions, SortOption } from "../components/Molecules/ProductSearchFilter";
 import Pagination from "../components/Molecules/Pagination";
@@ -263,34 +264,38 @@ export default function Products() {
    }
 
    async function handleDeleteItem(name: string | undefined) {
-      if (name) {
+      if (!name) return;
+      try {
          await deleteFoodItem({ name });
          const data = await getAllFood();
-         if (setFoodData) {
-            setFoodData(data);
-         }
+         setFoodData?.(data);
+      } catch {
+         toast.error("Could not update the product list. Please try again.");
       }
    }
 
    async function handleUploadImage(
       id: string,
-      image: string,
       evt: React.ChangeEvent<HTMLInputElement>
    ) {
       const target = evt.target as HTMLInputElement & {
          files: FileList;
       };
       const reader = new FileReader();
-      reader.readAsDataURL(target.files[0]);
+      const file = target.files[0];
+      if (!file) return;
+      reader.readAsDataURL(file);
       reader.onload = async function () {
          const base64Image = reader.result;
          if (base64Image) {
             setLoading(id);
-            await uploadImage(id, image, base64Image);
-            const data = await getAllFood();
-            setLoading(false);
-            if (setFoodData) {
-               setFoodData(data);
+            try {
+               await uploadImage(id, base64Image);
+               setFoodData?.(await getAllFood());
+            } catch {
+               toast.error("Could not update the product image. Please try again.");
+            } finally {
+               setLoading(false);
             }
          }
       };
@@ -361,7 +366,7 @@ export default function Products() {
                                  foodItem.image && (
                                     <img
                                        className={styles.image_small}
-                                       src={import.meta.env.VITE_CLOUDINARY_URL + foodItem.image}
+                                       src={getProductImageUrl(foodItem.image)}
                                        alt=""
                                     />
                                  )
@@ -369,7 +374,7 @@ export default function Products() {
                               <input
                                  type="file"
                                  onChange={(evt) =>
-                                    handleUploadImage(foodItem._id || "", foodItem.image || "", evt)
+                                    handleUploadImage(foodItem._id || "", evt)
                                  }
                               />
                            </p>
@@ -378,7 +383,7 @@ export default function Products() {
                               {foodItem.image && (
                                  <img
                                     className={styles.image_large}
-                                    src={import.meta.env.VITE_CLOUDINARY_URL + foodItem.image}
+                                    src={getProductImageUrl(foodItem.image)}
                                     alt=""
                                  />
                               )}

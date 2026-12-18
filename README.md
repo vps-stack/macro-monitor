@@ -16,7 +16,9 @@ You need a (free) cloudinary account set up in order to use this app.
 - Create your `.env` file from the `.env.sample`. This step is necessary twice, for frontend and backend!
 - For "VITE_CLOUDINARY_URL" you need to enter the public link, where your images are going to be stored at cloudinary
 - To start the frontend part run `npm i` followed by `npm run dev` in the root folder  
-- Navigate to the backend folder, run `npm i` and `npm start` to get the server running
+- Point the backend `MONGO_URL` at a MongoDB replica set. Product writes and account deletion use transactions.
+- Navigate to the backend folder and run `npm i`, `npm run build` and `npm start` to get the server running.
+- See the [privacy and operations notes](docs/privacy-and-analytics.md) for image deletion, the local replica set test and analytics.
 
 ## Details
 

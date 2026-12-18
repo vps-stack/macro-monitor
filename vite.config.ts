@@ -13,9 +13,9 @@ export default defineConfig(({ mode }) => {
   const policy = [
     "default-src 'self'",
     "script-src 'self'",
-    "style-src 'self' https://fonts.googleapis.com",
+    "style-src 'self'",
     "style-src-attr 'unsafe-inline'",
-    "font-src 'self' https://fonts.gstatic.com",
+    "font-src 'self'",
     "img-src 'self' data: blob: https://res.cloudinary.com https://images.openfoodfacts.org https://static.openfoodfacts.org",
     `connect-src ${connections.join(' ')}`,
     "media-src 'self' blob:",
@@ -25,6 +25,9 @@ export default defineConfig(({ mode }) => {
   ].join('; ')
 
   return {
+    build: {
+      assetsInlineLimit: (path) => /\.woff2?$/.test(path) ? false : undefined,
+    },
     plugins: [react(), {
       name: 'macromonitor-csp',
       apply: 'build',

@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
 import { Archive } from "../models/archive";
+import { logServerError } from "../utils/logServerError";
 import { AuthRequest } from "../middleware/auth"; // Reuse the shared AuthRequest interface
 
 export const createArchive = async (req: Request, res: Response): Promise<void> => {
@@ -13,7 +14,8 @@ export const createArchive = async (req: Request, res: Response): Promise<void> 
         await archive.save();
         res.status(201).json({ msg: "Archive item created", data: archive });
     } catch (error) {
-        res.status(500).send(error);
+        logServerError("Create archive entry failed", error);
+        res.status(500).json({ msg: "Could not save archive entry." });
     }
 };
 
@@ -24,7 +26,8 @@ export const getArchive = async (req: Request, res: Response): Promise<void> => 
         const data = await Archive.find({ userId: authReq.userId });
         res.status(200).json(data);
     } catch (error) {
-        res.status(500).send(error);
+        logServerError("Read archive failed", error);
+        res.status(500).json({ msg: "Could not load archive." });
     }
 };
 
@@ -38,7 +41,8 @@ export const deleteArchiveItem = async (req: Request, res: Response): Promise<vo
         });
         res.status(204).end();
     } catch (error) {
-        res.status(500).send(error);
+        logServerError("Delete archive entry failed", error);
+        res.status(500).json({ msg: "Could not delete archive entry." });
     }
 };
 
@@ -49,6 +53,7 @@ export const deleteArchive = async (req: Request, res: Response): Promise<void> 
         await Archive.deleteMany({ userId: authReq.userId });
         res.status(204).end();
     } catch (error) {
-        res.status(500).send(error);
+        logServerError("Delete archive failed", error);
+        res.status(500).json({ msg: "Could not delete archive." });
     }
 };

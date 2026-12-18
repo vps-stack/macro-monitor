@@ -1,4 +1,5 @@
 import { Request, Response } from "express";
+import mongoose from "mongoose";
 import { User } from "../models/user";
 import { AuthRequest, generateToken } from "../middleware/auth";
 import bcrypt from "bcrypt";
@@ -6,7 +7,8 @@ import { Options } from "../models/options";
 import { Food } from "../models/nutrients";
 import { Consumption } from "../models/consumption";
 import { Archive } from "../models/archive";
-import { cloudinary } from "../cloudinary/cloudinary";
+import { queueImageDeletions } from "../cloudinary/imageDeletion";
+import { logServerError } from "../utils/logServerError";
 
 export const register = async (req: Request, res: Response) => {
    try {
@@ -44,7 +46,7 @@ export const register = async (req: Request, res: Response) => {
             },
          });
    } catch (error) {
-      console.error("Register error:", error);
+      logServerError("Register account failed", error);
       res.status(500).json({ msg: "Registration failed!" });
    }
 };
@@ -89,7 +91,7 @@ export const login = async (req: Request, res: Response) => {
             },
          });
    } catch (error) {
-      console.error("Login error:", error);
+      logServerError("Sign in failed", error);
       res.status(500).json({ msg: "Login failed!" });
    }
 };
@@ -105,6 +107,7 @@ export const getProfile = async (req: Request, res: Response) => {
 
       res.status(200).json({ user });
    } catch (error) {
+      logServerError("Read account profile failed", error);
       res.status(500).json({ msg: "Failed to fetch profile!" });
    }
 };
@@ -155,7 +158,7 @@ export const updateEmail = async (req: Request, res: Response) => {
          },
       });
    } catch (error) {
-      console.error("Update email error:", error);
+      logServerError("Update account email failed", error);
       return res.status(500).json({ msg: "Failed to update email!" });
    }
 };
@@ -192,7 +195,7 @@ export const updatePassword = async (req: Request, res: Response) => {
 
       return res.status(200).json({ msg: "Password updated successfully!" });
    } catch (error) {
-      console.error("Update password error:", error);
+      logServerError("Update account password failed", error);
       return res.status(500).json({ msg: "Failed to update password!" });
    }
 };
@@ -216,25 +219,24 @@ export const deleteAccount = async (req: Request, res: Response) => {
          return res.status(403).json({ msg: "Password is incorrect!" });
       }
 
-      const foods = await Food.find({ userId }).select("image").lean();
-      const imageIds = foods
-         .map((food) => food.image)
-         .filter((image): image is string => Boolean(image));
+      const deleted = await mongoose.connection.transaction(async (session) => {
+         const account = await User.deleteOne({ _id: userId, password: user.password }, { session });
+         if (account.deletedCount !== 1) return false;
 
-      await Promise.allSettled(imageIds.map((imageId) => cloudinary.uploader.destroy(imageId)));
-
-      await Promise.all([
-         Options.deleteMany({ userId }),
-         Food.deleteMany({ userId }),
-         Consumption.deleteMany({ userId }),
-         Archive.deleteMany({ userId }),
-      ]);
-      await User.findByIdAndDelete(userId);
+         const foods = await Food.find({ userId }).select("image").session(session).lean();
+         await queueImageDeletions(foods.map((food) => food.image), session);
+         await Options.deleteMany({ userId }, { session });
+         await Food.deleteMany({ userId }, { session });
+         await Consumption.deleteMany({ userId }, { session });
+         await Archive.deleteMany({ userId }, { session });
+         return true;
+      });
+      if (!deleted) return res.status(409).json({ msg: "Account changed. Please try again." });
 
       res.clearCookie("jwt");
       return res.status(200).json({ msg: "Account deleted successfully!" });
    } catch (error) {
-      console.error("Delete account error:", error);
+      logServerError("Delete account failed", error);
       return res.status(500).json({ msg: "Failed to delete account!" });
    }
 };
@@ -244,6 +246,7 @@ export const logout = async (req: Request, res: Response) => {
       res.clearCookie("jwt");
       res.status(200).json({ msg: "Logout successful!" });
    } catch (error) {
+      logServerError("Sign out failed", error);
       res.status(500).json({ msg: "Logout failed!" });
    }
 };
