@@ -1,3 +1,9 @@
+## [1.4.0](https://github.com/vps-stack/macro-monitor/compare/v1.3.0...v1.4.0) (2026-12-18)
+
+### Features
+
+* add consent and opt-in Umami analytics ([9227594](https://github.com/vps-stack/macro-monitor/commit/922759478a2afef2e359b9488d5f7e5cccb28963))
+
 ## [1.3.0](https://github.com/vps-stack/macro-monitor/compare/v1.2.0...v1.3.0) (2026-12-01)
 
 ### Features
