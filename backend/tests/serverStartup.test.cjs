@@ -11,6 +11,7 @@ const mongoose = require("mongoose");
 const unexpectedOperation = () => { throw new Error("Unmocked startup operation"); };
 const connect = mock.method(mongoose, "connect", unexpectedOperation);
 const listen = mock.method(require("express").application, "listen", unexpectedOperation);
+const startWorker = mock.method(require("../src/cloudinary/imageDeletion"), "startImageDeletionWorker", () => {});
 const { startServer } = require("../src/server");
 
 const testUrl = "mongodb://test-user:test-password@db.invalid/test-db";
@@ -24,6 +25,7 @@ function setup(t) {
   process.exitCode = undefined;
   connect.mock.resetCalls();
   listen.mock.resetCalls();
+  startWorker.mock.resetCalls();
   listen.mock.mockImplementation((port, onListening) => onListening());
   const log = t.mock.method(console, "log", () => {});
   const error = t.mock.method(console, "error", () => {});
@@ -42,6 +44,7 @@ function setup(t) {
 test("importing the server does not connect or listen", () => {
   assert.equal(connect.mock.callCount(), 0);
   assert.equal(listen.mock.callCount(), 0);
+  assert.equal(startWorker.mock.callCount(), 0);
 });
 
 test("waits for MongoDB before listening exactly once and logging startup success", async (t) => {
@@ -57,9 +60,9 @@ test("waits for MongoDB before listening exactly once and logging startup succes
   resolveConnection(mongoose);
   await startup;
   assert.equal(listen.mock.callCount(), 1);
+  assert.equal(startWorker.mock.callCount(), 1);
   assert.deepEqual(log.mock.calls.map((call) => call.arguments[0]), [
-    "Connected to mongoDB!",
-    `Server is listening on port: ${process.env.PORT}`,
+    "API server started",
   ]);
   assert.equal(error.mock.callCount(), 0);
   assert.equal(process.exitCode, undefined);
@@ -74,7 +77,7 @@ test("missing MONGO_URL skips connect/listen and sets a nonzero exit code", asyn
   assert.equal(log.mock.callCount(), 0);
   assert.equal(process.exitCode, 1);
   assert.deepEqual(error.mock.calls.map((call) => call.arguments), [
-    ["Server startup failed:", "MONGO_URL is not configured."],
+    ["MongoDB startup failed", { errorType: "Error" }],
   ]);
 });
 
@@ -89,7 +92,7 @@ test("connect rejection prevents listening and reports only a redacted error", a
   assert.equal(log.mock.callCount(), 0);
   assert.equal(process.exitCode, 1);
   assert.deepEqual(error.mock.calls.map((call) => call.arguments), [
-    ["Server startup failed:", "Initial MongoDB connection failed."],
+    ["MongoDB startup failed", { errorType: "Error" }],
   ]);
   const output = JSON.stringify(error.mock.calls.map((call) => call.arguments));
   assert.ok(!output.includes(testUrl));

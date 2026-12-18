@@ -12,6 +12,7 @@ export default defineConfig({
    fullyParallel: true,
    use: {
       channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL,
+      launchOptions: { args: ["--use-fake-device-for-media-stream"] },
       serviceWorkers: "block",
       trace: "retain-on-failure",
    },
@@ -21,7 +22,13 @@ export default defineConfig({
          command: `npm run build -- --outDir ${buildDir} && npm run preview -- --outDir ${buildDir} --host 127.0.0.1 --port ${new URL(server).port} --strictPort`,
          url: `${server}/privacy`,
          timeout: 120_000,
-         env: { VITE_API_URL: "/api", VITE_USDA_API_KEY: "browser-test-only", VITE_UMAMI_ENABLED: flag, VITE_UMAMI_WEBSITE_ID: websiteId },
+         env: {
+            VITE_API_URL: "/api",
+            VITE_USDA_API_KEY: "browser-test-only",
+            VITE_CLOUDINARY_URL: "https://res.cloudinary.com/macromonitor-fixture/image/upload/",
+            VITE_UMAMI_ENABLED: flag,
+            VITE_UMAMI_WEBSITE_ID: websiteId,
+         },
       };
    }),
 });

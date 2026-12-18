@@ -1,6 +1,6 @@
-import { useEffect } from "react";
-import { Html5QrcodeScanner, Html5QrcodeSupportedFormats, Html5QrcodeScanType } from "html5-qrcode";
-import { ScanBarcode, X } from "lucide-react"; // You can also try: Barcode, Scan, QrCode
+import { useEffect, useId, useRef, useState } from "react";
+import { Html5Qrcode, Html5QrcodeSupportedFormats } from "html5-qrcode";
+import { ScanBarcode, X } from "lucide-react";
 import styles from "./BarcodeScanner.module.scss";
 
 interface BarcodeScannerProps {
@@ -9,58 +9,144 @@ interface BarcodeScannerProps {
    setIsScanning: (value: boolean) => void;
 }
 
-export default function BarcodeScanner({ onScan, isScanning, setIsScanning }: BarcodeScannerProps) {
+type Cameras = Awaited<ReturnType<typeof Html5Qrcode.getCameras>>;
+type Torch = { apply(value: boolean): Promise<void> };
+
+const formatsToSupport = [
+   Html5QrcodeSupportedFormats.EAN_13,
+   Html5QrcodeSupportedFormats.UPC_A,
+   Html5QrcodeSupportedFormats.EAN_8,
+   Html5QrcodeSupportedFormats.CODE_128,
+   Html5QrcodeSupportedFormats.QR_CODE,
+];
+
+function ScannerDialog({ onScan, onClose }: { onScan: BarcodeScannerProps["onScan"]; onClose: () => void }) {
+   const readerId = useId();
+   const [cameras, setCameras] = useState<Cameras>([]);
+   const [selectedCamera, setSelectedCamera] = useState("");
+   const [activeCamera, setActiveCamera] = useState("");
+   const [requesting, setRequesting] = useState(false);
+   const [error, setError] = useState("");
+   const [torch, setTorch] = useState<Torch>();
+   const [torchOn, setTorchOn] = useState(false);
+   const callbacks = useRef({ onScan, onClose });
+   const previousStop = useRef(Promise.resolve());
+
    useEffect(() => {
-      if (isScanning) {
-         const scanner = new Html5QrcodeScanner(
-            "barcode-reader",
-            {
-               fps: 20,
-               qrbox: function (viewfinderWidth, viewfinderHeight) {
-                  // Responsive box that adapts to screen
-                  const minEdge = Math.min(viewfinderWidth, viewfinderHeight);
-                  return {
-                     width: minEdge * 0.8,
-                     height: minEdge * 0.4, // Wide for barcodes
-                  };
-               },
-               aspectRatio: 2.0,
-               // Only the most common formats (order matters - most common first!)
-               formatsToSupport: [
-                  Html5QrcodeSupportedFormats.EAN_13, // Most common in Europe
-                  Html5QrcodeSupportedFormats.UPC_A, // Most common in USA
-                  Html5QrcodeSupportedFormats.EAN_8,
-                  Html5QrcodeSupportedFormats.CODE_128,
-                  Html5QrcodeSupportedFormats.QR_CODE,
-               ],
-               rememberLastUsedCamera: true,
-               showTorchButtonIfSupported: true,
-               supportedScanTypes: [Html5QrcodeScanType.SCAN_TYPE_CAMERA],
-               disableFlip: true, // Disable flip for faster processing
-            },
-            false // Verbose logging OFF for speed
-         );
+      callbacks.current = { onScan, onClose };
+   }, [onScan, onClose]);
 
-         scanner.render(
-            (decodedText) => {
-               onScan(decodedText);
-               scanner.clear();
-               setIsScanning(false);
-            },
-            () => {
-               // Silent - no logging for speed
-            }
-         );
+   useEffect(() => {
+      if (!activeCamera) return;
+      let closed = false;
+      let scanner: Html5Qrcode | undefined;
 
-         return () => {
-            scanner.clear().catch(console.error);
-         };
+      // The decoder works without the scanner widget's persistent camera preferences.
+      const start = previousStop.current.then(async () => {
+         if (closed) return;
+         scanner = new Html5Qrcode(readerId, { formatsToSupport, verbose: false });
+         await scanner.start(activeCamera, {
+            fps: 20,
+            aspectRatio: 2,
+            disableFlip: true,
+            qrbox: (width, height) => {
+               const edge = Math.min(width, height);
+               return { width: Math.floor(edge * 0.8), height: Math.floor(edge * 0.4) };
+            },
+         }, (barcode) => {
+            if (closed) return;
+            closed = true;
+            callbacks.current.onClose();
+            callbacks.current.onScan(barcode);
+         }, undefined);
+
+         if (!closed && typeof MediaStreamTrack.prototype.getCapabilities === "function") {
+            const feature = scanner.getRunningTrackCameraCapabilities().torchFeature();
+            if (feature.isSupported()) setTorch(feature);
+         }
+      }).catch(() => {
+         if (!closed) {
+            setError("Could not start the selected camera.");
+            setActiveCamera("");
+         }
+      });
+
+      return () => {
+         closed = true;
+         previousStop.current = start.then(async () => {
+            if (scanner?.isScanning) await scanner.stop();
+         }).catch(() => {});
+      };
+   }, [activeCamera, readerId]);
+
+   async function requestCameras() {
+      setRequesting(true);
+      setError("");
+      try {
+         const devices = await Html5Qrcode.getCameras();
+         setCameras(devices);
+         setSelectedCamera(devices[0]?.id ?? "");
+         if (devices.length === 0) setError("No camera is available.");
+      } catch {
+         setError("Camera access is unavailable. Check your browser permissions and try again.");
+      } finally {
+         setRequesting(false);
       }
-   }, [isScanning, onScan, setIsScanning]);
+   }
+
+   async function toggleTorch() {
+      if (!torch) return;
+      try {
+         await torch.apply(!torchOn);
+         setTorchOn(!torchOn);
+      } catch {
+         setError("Could not adjust the camera light.");
+      }
+   }
 
    return (
+      <div className={styles.scannerModal}>
+         <div className={styles.scannerOverlay} onClick={onClose} />
+         <div className={styles.scannerContent} role="dialog" aria-modal="true" aria-label="Scan Barcode">
+            <div className={styles.scannerHeader}>
+               <h3>Scan Barcode</h3>
+               <button onClick={onClose} className={styles.closeButton} aria-label="Close scanner" type="button">
+                  <X size={24} />
+               </button>
+            </div>
+            <div id={readerId} className={styles.reader} />
+            <div className={styles.cameraControls}>
+               {activeCamera ? (
+                  <>
+                     <button type="button" onClick={() => {
+                        setTorch(undefined);
+                        setTorchOn(false);
+                        setActiveCamera("");
+                     }}>Stop camera</button>
+                     {torch && <button type="button" aria-pressed={torchOn} onClick={toggleTorch}>Camera light</button>}
+                  </>
+               ) : cameras.length ? (
+                  <>
+                     <label htmlFor={`${readerId}-camera`}>Camera</label>
+                     <select id={`${readerId}-camera`} value={selectedCamera} onChange={(event) => setSelectedCamera(event.target.value)}>
+                        {cameras.map(({ id, label }, index) => <option key={id} value={id}>{label || `Camera ${index + 1}`}</option>)}
+                     </select>
+                     <button type="button" onClick={() => { setError(""); setActiveCamera(selectedCamera); }}>Start camera</button>
+                  </>
+               ) : (
+                  <button type="button" disabled={requesting} onClick={requestCameras}>Request camera access</button>
+               )}
+            </div>
+            {error && <p className={styles.error} role="alert">{error}</p>}
+            {activeCamera && <p className={styles.instruction}>Position the barcode within the frame</p>}
+         </div>
+      </div>
+   );
+}
+
+export default function BarcodeScanner({ onScan, isScanning, setIsScanning }: BarcodeScannerProps) {
+   return (
       <>
-         {/* Icon-only button */}
          <button
             className={styles.scanIconButton}
             onClick={() => setIsScanning(true)}
@@ -71,27 +157,7 @@ export default function BarcodeScanner({ onScan, isScanning, setIsScanning }: Ba
             <ScanBarcode size={24} />
          </button>
 
-         {/* Scanner Modal */}
-         {isScanning && (
-            <div className={styles.scannerModal}>
-               <div className={styles.scannerOverlay} onClick={() => setIsScanning(false)} />
-               <div className={styles.scannerContent}>
-                  <div className={styles.scannerHeader}>
-                     <h3>Scan Barcode</h3>
-                     <button
-                        onClick={() => setIsScanning(false)}
-                        className={styles.closeButton}
-                        aria-label="Close scanner"
-                        type="button"
-                     >
-                        <X size={24} />
-                     </button>
-                  </div>
-                  <div id="barcode-reader" className={styles.reader}></div>
-                  <p className={styles.instruction}>Position the barcode within the frame</p>
-               </div>
-            </div>
-         )}
+         {isScanning && <ScannerDialog onScan={onScan} onClose={() => setIsScanning(false)} />}
       </>
    );
 }

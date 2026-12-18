@@ -23,7 +23,7 @@ const foodSchema = new Schema({
     saturatedFat: { type: Number, required: true, min: 0 },
     sugar: { type: Number, required: true, min: 0 },
     salt: { type: Number, required: true, min: 0 },
-    image: { type: String }
+    image: { type: String, index: true, sparse: true }
 },
   { timestamps: true });
 

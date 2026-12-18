@@ -11,6 +11,9 @@ import cors from "cors";
 import cookieParser from "cookie-parser";
 import { generalLimiter } from "./middleware/rate-limiter";
 import helmet from "helmet";
+import { apiError } from "./middleware/apiError";
+import { startImageDeletionWorker } from "./cloudinary/imageDeletion";
+import { logServerError } from "./utils/logServerError";
 
 const app = express();
 
@@ -34,18 +37,21 @@ app.use("/api/", foodRouter);
 app.use("/api/", optionsRouter);
 app.use("/api/", consumptionRouter);
 app.use("/api/", archiveRouter);
+app.use("/api", (_req, res) => res.status(404).json({ msg: "API route not found." }));
+app.use(apiError);
 
 export const startServer = async (): Promise<void> => {
     try {
         await connectDatabase();
     } catch (error) {
-        console.error("Server startup failed:", (error as Error).message);
+        logServerError("MongoDB startup failed", error);
         process.exitCode = 1;
         return;
     }
 
     app.listen(PORT, () => {
-        console.log(`Server is listening on port: ${PORT}`);
+        console.log("API server started");
+        startImageDeletionWorker();
     });
 };
 

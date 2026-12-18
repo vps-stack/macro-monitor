@@ -14,7 +14,8 @@ const userSchema = new Schema({
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
     password: { type: String, required: true, minlength: 6 },
     name: { type: String },
-    createdAt: { type: Date, default: Date.now }
+    createdAt: { type: Date, default: Date.now },
+    foodWriteVersion: { type: Number, select: false },
 });
 
 userSchema.pre('save', async function(next) {

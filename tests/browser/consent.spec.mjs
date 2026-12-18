@@ -11,7 +11,7 @@ const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods
 
 const test = base.extend({
    site: async ({ context }, use) => {
-      const site = { hits: [], unexpectedUmamiRequests: [], violations: [], searches: [], disabled: false };
+      const site = { hits: [], unexpectedUmamiRequests: [], violations: [], searches: [], fonts: [], externalFonts: [], products: [], images: [], disabled: false };
       await context.exposeBinding("recordPolicyViolation", (_, directive) => site.violations.push(directive));
       await context.addInitScript(() => {
          // Exercise the visitor banner without changing the app's bot-detection settings.
@@ -33,19 +33,26 @@ const test = base.extend({
             return route.abort();
          }
          if ([production, preview].includes(url.origin)) {
+            if (request.resourceType() === "font") site.fonts.push(url.pathname);
             if (url.pathname === "/api/profile") {
                const signedIn = (await request.allHeaders()).cookie?.includes("jwt=fixture-session");
                return signedIn
                   ? route.fulfill({ json: { user: { id: "fixture-account", email: "fixture@example.test" } } })
                   : route.fulfill({ status: 401, json: {} });
             }
+            if (url.pathname === "/api/food") return route.fulfill({ json: site.products });
             if (url.pathname.startsWith("/api/")) return route.fulfill({ json: [] });
             const server = site.disabled ? disabledServer : activeServer;
             const response = await context.request.get(new URL(url.pathname + url.search, server).href);
             return route.fulfill({ response });
          }
-         if (url.origin === "https://fonts.googleapis.com") {
-            return route.fulfill({ contentType: "text/css", body: "" });
+         if (url.origin === "https://res.cloudinary.com" && url.pathname.startsWith("/macromonitor-fixture/")) {
+            site.images.push({ path: url.pathname, cookie: (await request.allHeaders()).cookie });
+            return route.fulfill({ contentType: "image/svg+xml", body: '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>' });
+         }
+         if (["fonts.googleapis.com", "fonts.gstatic.com"].includes(url.hostname)) {
+            site.externalFonts.push(url.href);
+            return route.abort();
          }
          if (url.origin === "https://api.nal.usda.gov") {
             site.searches.push(url.searchParams.get("query"));
@@ -55,6 +62,7 @@ const test = base.extend({
       });
       await use(site);
       expect(site.unexpectedUmamiRequests).toEqual([]);
+      expect(site.externalFonts).toEqual([]);
    },
 });
 
@@ -232,17 +240,56 @@ test("the production CSP permits only the collector endpoint and blocks inline s
    expect(await page.evaluate(() => window.inlineFixtureRan)).toBeUndefined();
 });
 
-test("the production CSP preserves food search and scanner styling with necessary cookies only", async ({ page, context, site }) => {
+test("food search and camera scanning work with necessary cookies and no stored camera preferences", async ({ page, context, site }) => {
    await signIn(context);
+   await context.grantPermissions(["camera"], { origin: production });
    await page.goto(`${production}/products`);
    await necessaryOnly(banner(page)).click();
    await page.locator('input[name="name"]').fill("Fixture apple");
    await page.getByRole("button", { name: "Search product database" }).click();
    await expect.poll(() => site.searches).toEqual(["Fixture apple"]);
    await page.getByRole("button", { name: "Scan barcode", exact: true }).click();
-   await expect(page.locator("#barcode-reader__dashboard")).toHaveCSS("background-color", "rgb(45, 55, 72)");
-   expect(await page.evaluate(() => Object.keys(localStorage))).toEqual(["HTML5_QRCODE_DATA"]);
+   const scanner = page.getByRole("dialog", { name: "Scan Barcode" });
+   await scanner.getByRole("button", { name: "Request camera access" }).click();
+   await expect(scanner.getByLabel("Camera", { exact: true })).toBeVisible();
+   await scanner.getByRole("button", { name: "Start camera" }).click();
+   const video = scanner.locator("video");
+   await expect.poll(() => video.evaluate((element) => element.srcObject?.getVideoTracks()[0]?.readyState)).toBe("live");
+   await video.evaluate((element) => { window.fixtureCameraTrack = element.srcObject.getVideoTracks()[0]; });
+   await scanner.getByRole("button", { name: "Stop camera" }).click();
+   await expect.poll(() => page.evaluate(() => window.fixtureCameraTrack.readyState)).toBe("ended");
    await page.getByRole("button", { name: "Close scanner" }).click();
+   await page.getByRole("button", { name: "Scan barcode", exact: true }).click();
+   await expect(scanner.getByRole("button", { name: "Request camera access" })).toBeVisible();
+   expect(await page.evaluate(() => [localStorage.length, sessionStorage.length])).toEqual([0, 0]);
+   expect(site.hits).toEqual([]);
+   expect(site.violations).toEqual([]);
+});
+
+test("Merriweather Sans and Medula One load from the MacroMonitor origin", async ({ page, context, site }) => {
+   await signIn(context);
+   await page.goto(`${production}/options`);
+   await expect.poll(() => site.fonts.some((asset) => asset.includes("merriweather-sans"))).toBe(true);
+   await expect.poll(() => site.fonts.some((asset) => asset.includes("medula-one"))).toBe(true);
+   const policy = await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute("content");
+   expect(policy).toContain("font-src 'self';");
+   expect(policy).not.toContain("fonts.googleapis.com");
+   expect(await page.locator('link[href*="fonts.googleapis.com"], link[href*="fonts.gstatic.com"]').count()).toBe(0);
+   expect(site.violations).toEqual([]);
+});
+
+test("product images with folder IDs use Cloudinary's v1 path without sending the session cookie", async ({ page, context, site }) => {
+   await signIn(context);
+   site.products.push({
+      _id: "fixture-product", name: "Fixture product", image: "products/old-image",
+      calories: 1, carbohydrates: 1, fat: 1, protein: 1, saturatedFat: 1, sugar: 1, salt: 1,
+   });
+   await page.goto(`${production}/products`);
+   await necessaryOnly(banner(page)).click();
+   await expect(page.getByText("Fixture product", { exact: true })).toBeVisible();
+   await expect.poll(() => site.images).toContainEqual({
+      path: "/macromonitor-fixture/image/upload/v1/products/old-image", cookie: undefined,
+   });
    expect(site.hits).toEqual([]);
    expect(site.violations).toEqual([]);
 });

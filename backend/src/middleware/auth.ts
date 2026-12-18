@@ -1,6 +1,7 @@
 import { Request, RequestHandler } from "express";
 import jwt from "jsonwebtoken";
 import { User, UserDocument } from "../models/user";
+import { logServerError } from "../utils/logServerError";
 
 export interface AuthRequest extends Request {
     userId: string;
@@ -30,17 +31,19 @@ const verifyToken = (token: string): JwtPayload => {
 
 export const authenticate: RequestHandler = async (req, res, next) => {
     const authReq = req as AuthRequest;
+    const token = req.cookies.jwt;
+
+    if (!token) return res.status(401).json({ msg: "Authentication failed!" });
+
+    let decoded: JwtPayload;
+    try {
+        decoded = verifyToken(token);
+    } catch {
+        return res.status(403).json({ msg: "Authentication error!" });
+    }
 
     try {
-        const token = req.cookies.jwt;
-
-        if (!token) {
-            return res.status(401).json({ msg: "Authentication failed!" });
-        }
-
-        const decoded = verifyToken(token);
         const user = await User.findById(decoded.userId);
-
         if (!user) {
             return res.status(404).json({ msg: "User not found!" });
         }
@@ -49,6 +52,7 @@ export const authenticate: RequestHandler = async (req, res, next) => {
         authReq.user = user;
         next();
     } catch (error) {
-        return res.status(403).json({ msg: "Authentication error!" });
+        logServerError("Read authenticated account failed", error);
+        return res.status(500).json({ msg: "Authentication unavailable." });
     }
 };

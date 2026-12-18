@@ -29,7 +29,8 @@ export default function PrivacyPolicy() {
           <p>
             MacroMonitor uses your email address, optional name and password hash to manage your
             account. Your products and images, logged amounts in grams, nutrient totals, daily
-            targets and history are associated with your account in MongoDB. Nutrition entries
+            targets and history are associated with your account in MongoDB Atlas. Data is stored
+            in the AWS Frankfurt region in Germany with automatic database backups disabled. Nutrition entries
             and images can reveal information about your health. The grams you log represent
             the amount of food consumed.
           </p>
@@ -39,8 +40,9 @@ export default function PrivacyPolicy() {
             and protect the service. Account and nutrition features rely on Article 6(1)(b) GDPR
             for processing necessary to provide the service. Service security relies on our
             legitimate interest under Article 6(1)(f) GDPR. In Account, you can delete your
-            account and its stored nutrition records. MacroMonitor also requests deletion of
-            your uploaded images.
+            account and its stored nutrition records. MacroMonitor queues your uploaded images
+            for deletion and retries failed requests. Cloudinary is also asked to invalidate CDN
+            copies. Cache invalidation takes time to reach all locations.
           </p>
         </section>
 
@@ -48,10 +50,9 @@ export default function PrivacyPolicy() {
           <h2>Services used to operate MacroMonitor</h2>
           <ul>
             <li>Hetzner hosts the website and its API.</li>
-            <li>Cloudinary stores product images you add and delivers them through public image URLs. Avoid uploading images that contain personal or health information.</li>
+            <li>Cloudinary stores product images you add in the United States and delivers them through public image URLs. Automatic Cloudinary backups are disabled. Avoid uploading images that contain personal or health information.</li>
             <li>Open Food Facts receives the barcode you look up. The browser may also download the public product image.</li>
             <li>USDA FoodData Central receives the terms entered for a food search. Use food names for these searches.</li>
-            <li>Google Fonts receives connection information when the browser loads the site's fonts.</li>
           </ul>
           <p>These providers receive technical connection data when the browser or server contacts them.</p>
         </section>
@@ -64,9 +65,10 @@ export default function PrivacyPolicy() {
           </ul>
           <p>These cookies support sign-in and preserve the choice you make in Privacy settings.</p>
           <p>
-            When you open the barcode scanner, it uses <code>HTML5_QRCODE_DATA</code> in browser
-            storage to remember the camera you used and its permission state. Your browser manages
-            camera access and lets you clear the saved setting with its site data controls.
+            When you request camera access for the barcode scanner, your browser manages the
+            permission. MacroMonitor keeps the camera selection only while the scanner is open.
+            You can clear any camera preference left by an older version using your browser's
+            site data controls.
           </p>
         </section>
 

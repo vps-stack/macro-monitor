@@ -278,8 +278,8 @@ export default function Account() {
                <div className={styles.sectionHeader}>
                   <h2>Delete account</h2>
                   <p>
-                     Permanently delete your account and all nutrition data. This cannot be
-                     undone.
+                     Permanently delete your account and nutrition data. Uploaded product images
+                     are queued for deletion after you confirm. This action is permanent.
                   </p>
                </div>
 

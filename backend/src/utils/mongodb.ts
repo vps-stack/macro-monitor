@@ -8,12 +8,5 @@ export const connectDatabase = async (): Promise<void> => {
         throw new Error("MONGO_URL is not configured.");
     }
 
-    try {
-        await mongoose.connect(mongoUrl, { dbName: process.env.DATABASE });
-    } catch {
-        // Driver errors may contain credentials or the connection string.
-        throw new Error("Initial MongoDB connection failed.");
-    }
-
-    console.log("Connected to mongoDB!");
+    await mongoose.connect(mongoUrl, { dbName: process.env.DATABASE });
 };

@@ -177,13 +177,12 @@ export const deleteFoodItem = async (payload: object) => {
 
 export const uploadImage = async (
    id: string,
-   image: string,
    base64Image: string | ArrayBuffer
 ): Promise<void> => {
    return apiFetch(URL + "/food/images/" + id, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ previousImage: image, image: base64Image }),
+      body: JSON.stringify({ image: base64Image }),
    });
 };
 

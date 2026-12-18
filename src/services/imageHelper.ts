@@ -1,3 +1,9 @@
+export function getProductImageUrl(publicId: string) {
+   const base = (import.meta.env.VITE_CLOUDINARY_URL || "").replace(/\/?$/, "/");
+   const version = publicId.includes("/") ? "v1/" : "";
+   return base + version + publicId.split("/").map(encodeURIComponent).join("/");
+}
+
 export async function downloadImageAsBase64(imageUrl: string): Promise<string | null> {
    try {
       console.log("📥 Downloading image from:", imageUrl);
