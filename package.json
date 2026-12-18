@@ -12,7 +12,9 @@
     "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
     "preview": "vite preview",
     "test": "npm --prefix backend test",
+    "test:consent": "playwright test",
     "prepare": "husky",
+    "postinstall": "node scripts/patch-cookieconsent.mjs",
     "release": "semantic-release --no-ci",
     "release:dry-run": "semantic-release --no-ci --dry-run"
   },
@@ -22,14 +24,15 @@
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "react-router-dom": "^7.18.4",
-    "react-spinners": "^0.17.0",
     "react-toastify": "^9.1.3",
     "sass": "^1.64.2",
-    "styled-components": "^6.1.1"
+    "styled-components": "^6.1.1",
+    "vanilla-cookieconsent": "3.3.1"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.2.4",
     "@commitlint/config-conventional": "^21.2.4",
+    "@playwright/test": "1.66.0",
     "@semantic-release/changelog": "^6.0.3",
     "@semantic-release/commit-analyzer": "^13.0.1",
     "@semantic-release/exec": "^7.1.0",

@@ -13,11 +13,13 @@ import PrivacyPolicy from "./pages/PrivacyPolicy";
 import Account from "./pages/Account";
 import Guide from "./pages/Guide";
 import ScrollToTop from "./services/ScrollToTop";
+import Consent from "./consent/Consent";
 
 function App() {
    return (
       <BrowserRouter>
          <ScrollToTop />
+         <Consent />
          <AuthProvider>
             <OptionsProvider>
                <Routes>

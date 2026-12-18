@@ -33,6 +33,40 @@
   }
 }
 
+// Match the scanner library's generated IDs and override its inline styling.
+.reader {
+  :global(#barcode-reader__dashboard) {
+    background-color: #2d3748 !important;
+    border-radius: 12px !important;
+  }
+
+  :global(#barcode-reader__dashboard_section),
+  :global(#barcode-reader__dashboard_section_csr) span {
+    color: #fff !important;
+    font-size: 1rem !important;
+  }
+
+  :global(#barcode-reader__dashboard_section_csr) button {
+    background: #639e61 !important;
+    color: white !important;
+    border: none !important;
+    padding: 0.875rem 1rem !important;
+    border-radius: 8px !important;
+    font-size: 0.9rem !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+    margin: 0.75rem 0 1rem !important;
+  }
+
+  :global(#barcode-reader__camera_selection) {
+    background-color: #374151 !important;
+    color: white !important;
+    border: 1px solid #4b5563 !important;
+    padding: 0.625rem !important;
+    border-radius: 6px !important;
+  }
+}
+
 .scannerModal {
   position: fixed;
   inset: 0;

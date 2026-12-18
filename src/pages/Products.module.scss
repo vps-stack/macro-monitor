@@ -120,6 +120,19 @@
                aspect-ratio: 1;
                background-color: #474654;
                border-radius: 5px;
+               .uploadSpinner {
+                  width: 20px;
+                  height: 20px;
+                  border: 2px solid #000;
+                  border-bottom-color: transparent;
+                  border-radius: 50%;
+                  animation: uploadSpin 0.75s linear infinite;
+               }
+               @keyframes uploadSpin {
+                  0% { transform: rotate(0deg) scale(1); }
+                  50% { transform: rotate(180deg) scale(0.8); }
+                  100% { transform: rotate(360deg) scale(1); }
+               }
                .image_small {
                   display: block;
                   width: 100%;

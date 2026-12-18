@@ -16,7 +16,6 @@ import {
 } from "../services/api";
 import { OptionContext, Options, InputValues } from "../context/OptionContext";
 import { toast } from "react-toastify";
-import { ClipLoader } from "react-spinners";
 import ProductSearchFilter from "../components/Molecules/ProductSearchFilter";
 import { FilterOptions, SortOption } from "../components/Molecules/ProductSearchFilter";
 import Pagination from "../components/Molecules/Pagination";
@@ -352,9 +351,9 @@ export default function Products() {
                         <div className={styles.imageWrapper}>
                            <p className={styles.image}>
                               {loading === foodItem._id ? (
-                                 <ClipLoader
-                                    loading={loading == foodItem._id}
-                                    size={20}
+                                 <span
+                                    className={styles.uploadSpinner}
+                                    role="status"
                                     aria-label="Loading Spinner"
                                     data-testid="loader"
                                  />

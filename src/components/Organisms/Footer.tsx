@@ -1,6 +1,7 @@
 import Logo from "../Atoms/Logo";
 import styles from "./Footer.module.scss";
 import { Link } from "react-router-dom";
+import { openPrivacySettings } from "../../consent/cookieConsent";
 
 export default function Footer() {
   function getYear(){
@@ -42,6 +43,7 @@ export default function Footer() {
             <ul>
               <li><Link to="/imprint">Imprint</Link></li>
               <li><Link to="/privacy">Privacy Policy</Link></li>
+              <li><button type="button" onClick={openPrivacySettings}>Privacy settings</button></li>
             </ul>
           </div>
         </div>
